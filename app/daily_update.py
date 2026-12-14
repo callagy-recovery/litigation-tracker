@@ -1074,6 +1074,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--since", help="look for items on or after this date (default: the last run, or a year before the report)")
     ap.add_argument("--max-reads", type=int, default=MAX_READS, help=f"orders to read this run (default {MAX_READS})")
+    ap.add_argument("--scheduled", action="store_true", help="started by Task Scheduler: close the window when done")
     a = ap.parse_args(argv)
     setup_logging()
     AUTO.mkdir(exist_ok=True)
@@ -1269,7 +1270,7 @@ if __name__ == "__main__":
         log.exception("Daily update failed")
         print(f"\nThe daily update stopped with an error: {data.mask(str(e))}\nDetails are in {LOGS}.")
         code = 1
-    if FROZEN:  # double-clicked: keep the window open to read the summary
+    if FROZEN and "--scheduled" not in sys.argv:  # double-clicked: keep the window open to read the summary
         try:
             input("\nPress Enter to close this window.")
         except (EOFError, OSError):  # started without a keyboard (from a script)
